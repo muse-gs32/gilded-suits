@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gilded Suits — Five Tables</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --gold:#e8c15a;--gold2:#b98a2e;--cream:#f7ecd2;--ink:#1c1710;
+    --felt1:#123b33;--felt2:#081f1c;--panel:rgba(6,24,22,.82);
+    --red:#e0524d;--blue:#5aa7e8;--green:#62c370;--purple:#b07fe8;
+  }
+  html,body{height:100%}
+  body{
+    font-family:Georgia,'Times New Roman',serif;color:var(--cream);overflow:hidden;
+    background:
+      radial-gradient(1100px 620px at 50% 30%,#1d5a4a 0%,var(--felt1) 45%,var(--felt2) 100%);
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;
+    background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.4px);
+    background-size:7px 7px;mix-blend-mode:overlay}
+  #app{position:relative;height:100vh;display:flex;flex-direction:column}
+  /* ---------- top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:14px;padding:8px 18px;
+    background:linear-gradient(#0a2420,#061613);border-bottom:2px solid var(--gold2);
+    box-shadow:0 4px 18px rgba(0,0,0,.5);z-index:5}
+  #logo{font-size:21px;letter-spacing:2px;color:var(--gold);font-variant:small-caps;white-space:nowrap}
+  #logo .suits{letter-spacing:4px}
+  .pill{background:var(--panel);border:1px solid #3d6b5e;border-radius:999px;
+    padding:4px 13px;font-size:14px;white-space:nowrap}
+  .pill b{color:var(--gold)}
+  #ladder{display:flex;gap:6px;margin-left:auto;align-items:center}
+  .rung{width:30px;height:30px;border-radius:50%;border:2px solid #4a7a6a;display:grid;place-items:center;
+    font-size:15px;background:#0b2a25;color:#9fc4b6;position:relative}
+  .rung.done{background:var(--gold);color:#3a2a05;border-color:#fff2c4}
+  .rung.now{border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(232,193,90,.8)}
+  .rung.boss{border-radius:8px}
+  button{font-family:inherit;cursor:pointer}
+  .iconbtn{background:#0e332c;color:var(--cream);border:1px solid #4a7a6a;border-radius:8px;
+    padding:5px 11px;font-size:14px}
+  .iconbtn:hover{border-color:var(--gold);color:var(--gold)}
+  /* ---------- battlefield ---------- */
+  #table{flex:1;display:grid;grid-template-columns:196px 1fr 212px;min-height:0;overflow:hidden}
+  .side{padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+  .panel{background:var(--panel);border:1px solid #356354;border-radius:14px;padding:11px 13px;
+    box-shadow:inset 0 0 24px rgba(0,0,0,.45)}
+  .panel h3{font-size:12px;letter-spacing:2.5px;color:#9fc4b6;font-variant:small-caps;margin-bottom:7px}
+  .hpbar{height:17px;background:#2a1214;border:1px solid #6e3436;border-radius:9px;overflow:hidden;position:relative}
+  .hpbar>i{display:block;height:100%;background:linear-gradient(90deg,#c73a36,#e86a4d);transition:width .45s}
+  .hpbar span{position:absolute;inset:0;display:grid;place-items:center;font-size:12.5px;font-weight:bold;
+    text-shadow:0 1px 2px #000}
+  .statrow{display:flex;justify-content:space-between;font-size:14.5px;padding:2.5px 0}
+  .statrow b{color:var(--gold)}
+  .chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;margin:2px 2px 0 0;
+    border:1px solid #557;background:#122b3a}
+  .chip.poison{border-color:#4d8f3a;background:#17300f;color:#a5e08a}
+  .chip.weak{border-color:#8a6d2f;background:#33270c;color:#f0d48a}
+  .chip.str{border-color:#9a4a3a;background:#33150e;color:#ffb59a}
+  .chip.vuln{border-color:#7a4a9a;background:#261233;color:#d8b5f5}
+  #relics{display:flex;flex-wrap:wrap;gap:6px}
+  .relic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:20px;
+    background:radial-gradient(circle at 35% 30%,#3d5a4a,#122b23);border:1.5px solid var(--gold2)}
+  #log{flex:1;overflow:hidden;font-size:13.5px;line-height:1.5;color:#cfe4d8}
+  #log div{opacity:.95}
+  #log div:first-child{color:var(--gold)}
+  #center{display:flex;flex-direction:column;align-items:center;padding:8px 6px 0;min-height:0;position:relative}
+  /* opponent */
+  #oppHand{display:flex;justify-content:center;height:54px;margin-bottom:0}
+  .back{width:40px;height:56px;border-radius:7px;margin:0 -7px;transform-origin:bottom center;
+    background:repeating-linear-gradient(45deg,#5a1f2b 0 6px,#471824 6px 12px);
+    border:2px solid #d9c9a3;box-shadow:0 3px 8px rgba(0,0,0,.55);display:grid;place-items:center;
+    color:rgba(247,236,210,.75);font-size:19px}
+  #enemyWrap{display:flex;align-items:center;gap:20px;margin-top:2px}
+  #enemy{width:132px;height:132px;border-radius:50%;position:relative;display:grid;place-items:center;
+    background:radial-gradient(circle at 38% 30%,#4a3a63,#1d1430 72%);
+    border:3px solid var(--gold2);box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 34px rgba(0,0,0,.65);
+    transition:transform .12s}
+  #enemy .face{font-size:66px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
+  #enemy .esuit{position:absolute;bottom:12px;font-size:22px;color:var(--gold)}
+  #enemy.hit{animation:shake .38s}
+  #enemy.dead{filter:grayscale(1) brightness(.55);transform:rotate(-8deg) scale(.94)}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px) rotate(-2deg)}
+    45%{transform:translateX(8px)}70%{transform:translateX(-5px)}}
+  #enemyInfo{min-width:250px}
+  #enemyName{font-size:25px;color:var(--gold);font-variant:small-caps;letter-spacing:1px}
+  #enemyTitle{font-size:14px;color:#b9d4c7;font-style:italic;margin-bottom:7px}
+  #intent{margin-top:9px;display:inline-flex;align-items:center;gap:9px;background:#33150e;
+    border:1.5px solid #c96a3a;border-radius:12px;padding:7px 14px;font-size:16.5px}
+  #intent .ic{font-size:21px}
+  #intent small{display:block;font-size:12px;color:#f0c8a8}
+  /* combo + played zone */
+  #comboZone{height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+  #combo{font-size:19px;letter-spacing:1px;color:#9fc4b6;min-height:25px;text-align:center}
+  #combo b{color:var(--gold);font-size:23px}
+  #comboPips{display:flex;gap:7px;font-size:21px;min-height:27px}
+  #comboPips span{opacity:.28;filter:grayscale(1)}
+  #comboPips span.on{opacity:1;filter:none;text-shadow:0 0 10px currentColor}
+  #playedRow{display:flex;gap:8px;min-height:44px;align-items:center}
+  .playedMini{width:34px;height:46px;border-radius:6px;background:var(--cream);color:var(--ink);
+    display:grid;place-items:center;font-size:19px;border:2px solid var(--gold2);
+    box-shadow:0 4px 10px rgba(0,0,0,.5);animation:pop .3s}
+  @keyframes pop{from{transform:scale(.4) translateY(16px);opacity:0}}
+  /* ---------- hand ---------- */
+  #handZone{padding:2px 18px 10px;position:relative;z-index:6;background:linear-gradient(transparent,rgba(3,14,12,.72) 42%)}
+  #handBar{display:flex;align-items:center;gap:16px;max-width:1020px;margin:0 auto 4px}
+  #energy{display:flex;align-items:center;gap:7px;font-size:17px}
+  .orb{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:bold;
+    background:radial-gradient(circle at 35% 30%,#ffe9a3,#e8a83a 65%,#9a6414);color:#4a2f02;
+    border:2px solid #fff0bc;box-shadow:0 0 13px rgba(232,193,90,.75)}
+  .orb.off{background:#20302b;color:#5d7a6e;border-color:#3d5a4e;box-shadow:none}
+  #endTurn{margin-left:auto;background:linear-gradient(#f2d07a,#c9962e);color:#3a2703;border:2px solid #fff0bc;
+    border-radius:13px;padding:11px 30px;font-size:19px;font-variant:small-caps;letter-spacing:1.5px;
+    box-shadow:0 6px 18px rgba(0,0,0,.55)}
+  #endTurn:hover{filter:brightness(1.1)}
+  #endTurn:disabled{filter:grayscale(.8) brightness(.6);cursor:default}
+  #hand{display:flex;justify-content:center;align-items:flex-end;min-height:204px}
+  /* ---------- cards ---------- */
+  .card{width:148px;height:204px;border-radius:15px;position:relative;flex:none;margin:0 -7px;
+    background:linear-gradient(160deg,#fff8e6,#f3e3bc 70%,#e7d09c);color:var(--ink);
+    border:3px solid #9aa3a8;box-shadow:0 9px 20px rgba(0,0,0,.6);
+    transition:transform .16s,box-shadow .16s,margin .16s;cursor:pointer;user-select:none;
+    transform-origin:bottom center;animation:deal .42s backwards}
+  @keyframes deal{from{transform:translateY(70px) rotate(5deg);opacity:0}}
+  .card:hover{transform:translateY(-34px) scale(1.07) rotate(0deg)!important;z-index:9;
+    box-shadow:0 20px 34px rgba(0,0,0,.7)}
+  .card.unplayable{filter:saturate(.35) brightness(.78)}
+  .card.rare{border-color:#4a90d9;box-shadow:0 9px 20px rgba(0,0,0,.6),0 0 14px rgba(74,144,217,.55)}
+  .card.epic{border-color:#9a5fd0;box-shadow:0 9px 20px rgba(0,0,0,.6),0 0 16px rgba(154,95,208,.6)}
+  .card.legendary{border-color:var(--gold);box-shadow:0 9px 20px rgba(0,0,0,.6),0 0 20px rgba(232,193,90,.85)}
+  .card .cost{position:absolute;top:-9px;left:-9px;width:37px;height:37px;border-radius:50%;z-index:2;
+    background:radial-gradient(circle at 35% 30%,#ffe9a3,#e8a83a 65%,#9a6414);border:2.5px solid #fff0bc;
+    display:grid;place-items:center;font-size:19px;font-weight:bold;color:#4a2f02;
+    box-shadow:0 3px 9px rgba(0,0,0,.5)}
+  .card .cname{padding:9px 8px 3px 34px;font-size:16.5px;font-weight:bold;line-height:1.12;min-height:47px}
+  .card .art{height:76px;margin:2px 9px;border-radius:9px;display:grid;place-items:center;position:relative;
+    overflow:hidden;border:1.5px solid rgba(60,45,20,.4)}
+  .card .art .big{font-size:56px;line-height:1;text-shadow:0 3px 7px rgba(0,0,0,.45)}
+  .card .art .ring{position:absolute;width:96px;height:96px;border-radius:50%;
+    border:2px dashed rgba(255,255,255,.4)}
+  .card .type{text-align:center;font-size:11.5px;letter-spacing:2px;font-variant:small-caps;
+    color:#6d5a33;padding:4px 0 2px}
+  .card .text{padding:1px 11px;font-size:13.5px;line-height:1.32;text-align:center}
+  .card .text b{color:#a32c22}
+  .card .corner{position:absolute;bottom:6px;right:10px;font-size:17px}
+  .card .key{position:absolute;bottom:6px;left:10px;font-size:11px;color:#8a7648;
+    border:1px solid #c9b47e;border-radius:4px;padding:0 5px}
+  .suit-spades{color:#26355e}.suit-hearts{color:#c0392b}
+  .suit-diamonds{color:#b9770e}.suit-clubs{color:#1e7a46}
+  .art-spades{background:radial-gradient(circle at 50% 38%,#5a6fae,#232f52 78%)}
+  .art-hearts{background:radial-gradient(circle at 50% 38%,#e88a7a,#8e2f26 78%)}
+  .art-diamonds{background:radial-gradient(circle at 50% 38%,#f2cd72,#9a6414 78%)}
+  .art-clubs{background:radial-gradient(circle at 50% 38%,#6fc48a,#175c33 78%)}
+  .art .big{color:#fff6dd}
+  /* floating numbers + flying card */
+  .floatNum{position:fixed;z-index:60;font-size:31px;font-weight:bold;pointer-events:none;
+    text-shadow:0 2px 5px #000;animation:floatUp 1.05s forwards}
+  @keyframes floatUp{to{transform:translateY(-72px);opacity:0}}
+  .flyCard{position:fixed;z-index:55;pointer-events:none;transition:all .42s cubic-bezier(.3,.7,.4,1)}
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;
+    background:radial-gradient(900px 560px at 50% 36%,rgba(20,70,58,.9),rgba(3,14,12,.96))}
+  .overlay[hidden]{display:none}
+  .sheet{max-width:880px;width:94%;text-align:center;padding:26px 34px;border-radius:22px;
+    background:linear-gradient(165deg,rgba(14,44,38,.97),rgba(6,24,21,.97));
+    border:2px solid var(--gold2);box-shadow:0 24px 60px rgba(0,0,0,.75)}
+  .sheet h1{font-size:57px;letter-spacing:4px;color:var(--gold);font-variant:small-caps;
+    text-shadow:0 4px 18px rgba(0,0,0,.7)}
+  .sheet h2{font-size:38px;color:var(--gold);font-variant:small-caps;letter-spacing:2px}
+  .sheet .sub{font-size:18px;color:#cfe4d8;font-style:italic;margin:8px 0 16px;line-height:1.5}
+  .bigSuits{font-size:35px;letter-spacing:16px;margin:6px 0}
+  .btnRow{display:flex;gap:13px;justify-content:center;flex-wrap:wrap;margin-top:17px}
+  .bigbtn{background:linear-gradient(#f2d07a,#c9962e);color:#3a2703;border:2px solid #fff0bc;
+    border-radius:14px;padding:13px 34px;font-size:20px;font-variant:small-caps;letter-spacing:1.5px;
+    box-shadow:0 7px 20px rgba(0,0,0,.55)}
+  .bigbtn:hover{filter:brightness(1.1);transform:translateY(-2px)}
+  .ghostbtn{background:transparent;color:var(--cream);border:1.5px solid #4a7a6a;border-radius:14px;
+    padding:12px 26px;font-size:17px}
+  .ghostbtn:hover{border-color:var(--gold);color:var(--gold)}
+  .diffRow{display:flex;gap:11px;justify-content:center;margin:14px 0 4px}
+  .diff{border:1.5px solid #4a7a6a;border-radius:13px;padding:10px 19px;background:rgba(0,0,0,.3);
+    color:var(--cream);font-size:16px;text-align:center}
+  .diff small{display:block;font-size:12.5px;color:#9fc4b6;margin-top:3px}
+  .diff.sel{border-color:var(--gold);background:rgba(232,193,90,.14);color:var(--gold)}
+  .seedRow{margin-top:13px;font-size:15px;color:#b9d4c7}
+  .seedRow input{background:#0a2420;border:1px solid #4a7a6a;border-radius:8px;color:var(--cream);
+    padding:6px 11px;font-family:inherit;font-size:15px;width:150px;text-align:center}
+  .howGrid{display:grid;grid-template-columns:1fr 1fr;gap:11px 26px;text-align:left;
+    font-size:15.5px;line-height:1.5;margin:14px 4px;color:#e6f0e6}
+  .howGrid b{color:var(--gold)}
+  .draftRow{display:flex;gap:22px;justify-content:center;margin:20px 0 6px}
+  .draftRow .card{margin:0;animation:deal .5s backwards}
+  .draftRow .card:hover{transform:translateY(-14px) scale(1.06)!important}
+  .relicPick{display:flex;gap:16px;justify-content:center;margin:18px 0 4px}
+  .relicCard{width:215px;border:2px solid var(--gold2);border-radius:16px;padding:18px 15px;
+    background:linear-gradient(165deg,#173d33,#0a2420);color:var(--cream);cursor:pointer;text-align:center}
+  .relicCard:hover{border-color:var(--gold);transform:translateY(-5px)}
+  .relicCard .ric{font-size:44px}
+  .relicCard h4{color:var(--gold);font-size:19px;margin:8px 0 5px}
+  .relicCard p{font-size:14.5px;line-height:1.45;color:#d8e8dc}
+  .ladderList{display:flex;gap:10px;justify-content:center;margin:15px 0 2px;flex-wrap:wrap}
+  .ladderCard{width:142px;border:1.5px solid #3d6b5e;border-radius:14px;padding:12px 8px;background:rgba(0,0,0,.32)}
+  .ladderCard .lf{font-size:40px}
+  .ladderCard h5{font-size:15px;color:var(--gold);margin:5px 0 2px}
+  .ladderCard p{font-size:12.5px;color:#b9d4c7;line-height:1.4}
+  .ladderCard.beaten{opacity:.55;border-color:var(--gold)}
+  #toast{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:70;
+    background:rgba(6,24,21,.94);border:1.5px solid var(--gold);color:var(--gold);
+    border-radius:999px;padding:9px 26px;font-size:18px;opacity:0;pointer-events:none;transition:opacity .25s}
+  @media (max-width:1050px){.side{display:none}#table{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="logo">Gilded Suits <span class="suits">♠<span style="color:#e0524d">♥</span><span style="color:#e8c15a">♦</span><span style="color:#62c370">♣</span></span></div>
+    <span class="pill" id="tablePill">Table <b>1 / 5</b></span>
+    <span class="pill" id="turnPill">Turn <b>1</b></span>
+    <span class="pill" id="scorePill">Score <b>0</b></span>
+    <span class="pill" id="seedPill">Seed <b>—</b></span>
+    <div id="ladder"></div>
+    <button class="iconbtn" id="helpBtn" title="How to play (H)">? Help</button>
+    <button class="iconbtn" id="muteBtn" title="Sound (M)">♪ On</button>
+  </header>
+
+  <main id="table">
+    <aside class="side">
+      <section class="panel">
+        <h3>You — the Challenger</h3>
+        <div class="hpbar"><i id="phpFill"></i><span id="phpText"></span></div>
+        <div class="statrow"><span>🛡 Block</span><b id="pBlock">0</b></div>
+        <div class="statrow"><span>⚔ Strength</span><b id="pStr">0</b></div>
+        <div id="pStatus"></div>
+      </section>
+      <section class="panel">
+        <h3>Relics</h3>
+        <div id="relics"><span style="color:#8fb3a4;font-size:13.5px">Win tables to earn relics.</span></div>
+      </section>
+      <section class="panel">
+        <h3>Your Deck</h3>
+        <div class="statrow"><span>🂠 Draw pile</span><b id="drawCount">0</b></div>
+        <div class="statrow"><span>🗑 Discard</span><b id="discardCount">0</b></div>
+        <div class="statrow"><span>✦ Deck size</span><b id="deckCount">0</b></div>
+      </section>
+    </aside>
+
+    <section id="center">
+      <div id="oppHand" title="Opponent's hand"></div>
+      <div id="enemyWrap">
+        <div id="enemy"><div class="face" id="enemyFace">🦊</div><div class="esuit" id="enemySuit">♦</div></div>
+        <div id="enemyInfo">
+          <div id="enemyName">—</div>
+          <div id="enemyTitle">—</div>
+          <div class="hpbar" style="width:262px"><i id="ehpFill"></i><span id="ehpText"></span></div>
+          <div id="eStatus" style="margin-top:5px"></div>
+          <div id="intent"><span class="ic" id="intentIcon">⚔</span>
+            <span><span id="intentText">Intends to attack</span><small id="intentSub"></small></span></div>
+        </div>
+      </div>
+      <div id="comboZone">
+        <div id="combo">Chain one suit for combo damage — or play all four suits for a <b>Rainbow</b></div>
+        <div id="comboPips"></div>
+        <div id="playedRow"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" style="flex:1;display:flex;flex-direction:column">
+        <h3>Table Talk</h3>
+        <div id="log"></div>
+      </section>
+      <section class="panel">
+        <h3>Suit Combos</h3>
+        <div style="font-size:13.5px;line-height:1.65">
+          <span class="suit-spades">♠</span> Spades strike harder<br>
+          <span class="suit-hearts">♥</span> Hearts mend &amp; drain<br>
+          <span class="suit-diamonds">♦</span> Diamonds guard &amp; gild<br>
+          <span class="suit-clubs">♣</span> Clubs poison &amp; draw<br>
+          Same suit twice: <b style="color:var(--gold)">+3</b> · thrice: <b style="color:var(--gold)">+6</b>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer id="handZone">
+    <div id="handBar">
+      <div id="energy"></div>
+      <span class="pill" id="handHint">Click a card — or press 1–9 · E ends turn</span>
+      <button id="endTurn">End Turn ▸</button>
+    </div>
+    <div id="hand"></div>
+  </footer>
+</div>
+
+<div id="toast"></div>
+<div class="overlay" id="overlay"></div>
+
+<script src="src/game.js"></script>
+</body>
+</html>
